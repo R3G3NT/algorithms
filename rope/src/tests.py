@@ -1,6 +1,7 @@
 import pytest
 from rope import *
 
+
 def test_example_from_task():
     r = Rope("This is a text")
     assert str(r) == "This is a text"
@@ -20,6 +21,7 @@ def test_example_from_task():
     r = r.concat(Rope("!"))
     assert str(r) == "This is_not a t!"
 
+
 def test_empty_and_long_strings():
     # Пустая строка
     r = Rope("")
@@ -35,6 +37,7 @@ def test_empty_and_long_strings():
     r = r.delete(5, 8)
     assert str(r) == "Hello This is a long string."
 
+
 def test_split_edges():
     r = Rope("Python")
 
@@ -46,6 +49,7 @@ def test_split_edges():
     assert str(left) == "Python"
     assert str(right) == ""
 
+
 def test_full_delete_and_rebuild():
     r = Rope("1234567890")
     r = r.delete(0, 10)
@@ -54,6 +58,7 @@ def test_full_delete_and_rebuild():
 
     r = r.concat(Rope("New text"))
     assert str(r) == "New text"
+
 
 def test_avl_invariants():
     r = Rope("Initial_long_string_for_avl_check")
@@ -83,3 +88,52 @@ def test_avl_invariants():
     check_height(r.root.left.right)
     check_height(r.root.right.left)
     check_height(r.root.right.right)
+
+
+def check_balance(node):
+    if node is None:
+        return -1
+
+    if node.is_leaf():
+        assert 1 <= len(node.text) <= MAX_LEAF_LEN
+        assert node.height == 0
+        return 0
+
+    left = check_balance(node.left)
+    right = check_balance(node.right)
+
+    assert abs(left - right) <= 1
+    assert node.height == 1 + max(left, right)
+    assert node.weight == node.left.size
+    assert node.size == node.left.size + node.right.size
+
+    return node.height
+
+
+def test_avl_balance_for_65_characters():
+    text = "A" * 65
+    rope = Rope(text)
+
+    assert str(rope) == text
+    check_balance(rope.root)
+
+
+def test_split_preserves_original_rope():
+    text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" * 3
+    rope = Rope(text)
+
+    left, right = rope.split(20)
+
+    assert str(left) == text[:20]
+    assert str(right) == text[20:]
+    assert str(rope) == text
+
+    result = rope.concat(Rope("123"))
+
+    assert str(result) == text + "123"
+    assert str(rope) == text
+
+    check_balance(rope.root)
+    check_balance(left.root)
+    check_balance(right.root)
+    check_balance(result.root)
