@@ -109,13 +109,20 @@ def test_main():
 
     assert run_command("PUT Apple 100", tree) == "OK"
     assert run_command("PUT Samsung 200", tree) == "OK"
-
     assert run_command("GET Apple", tree) == "VALUE 100"
     assert run_command("GET Xiaomi", tree) == "NONE"
-
     assert run_command("LOWER Sam", tree) == "VALUE Samsung 200"
-
     assert run_command("RANGE Apple Samsung", tree) == "ITEMS 2\nApple 100\nSamsung 200"
-
     assert run_command("DEL Apple", tree) == "OK"
     assert run_command("DEL Apple", tree) == "Error: NOT_FOUND"
+
+def test_command_errors():
+    tree = AVLTree()
+
+    assert run_command("PUT Apple -100", tree) == "Error: INPUT"
+    assert run_command("PUT Apple 1000000001", tree) == "Error: INPUT"
+    assert run_command("PUT Apple abc", tree) == "Error: INPUT"
+    assert run_command("GET", tree) == "Error: INPUT"
+    assert run_command("UNKNOWN Apple", tree) == "Error: COMMAND"
+    assert run_command("RANGE Xiaomi Apple", tree) == "Error: RANGE"
+    assert run_command("DEL Xiaomi", tree) == "Error: NOT_FOUND"
