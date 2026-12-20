@@ -11,6 +11,12 @@ RANGE lo hi - print tariffs in range [lo, hi]
 LOWER name - find the smallest name >= name"""
 
 
+def parse_int(value):
+    try:
+        return int(value)
+    except ValueError:
+        return None
+
 def read_line():
     try:
         return input()
@@ -30,7 +36,7 @@ def main():
         print("Error: INPUT")
         return
 
-    mode = int(mode_parts[0])
+    mode = parse_int(mode_parts[0])
     if mode is None:
         print("Error: INPUT")
         return
@@ -53,7 +59,7 @@ def main():
         print("Error: INPUT")
         return
 
-    q = int(q_parts[0])
+    q = parse_int(q_parts[0])
     if q is None or q < 0:
         print("Error: INPUT")
         return
@@ -80,7 +86,7 @@ def main():
                 print("Error: INPUT")
                 continue
 
-            price = int(parts[2])
+            price = parse_int(parts[2])
 
             if price is None or price < 0 or price > 1_000_000_000:
                 print("Error: INPUT")
