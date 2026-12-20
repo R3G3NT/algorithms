@@ -6,17 +6,17 @@ from modules.avl import AVLTree
 
 
 def bench_operations(sizes, batch=1000, repeats=5):
-    put_rand, put_sort, get_t, lower_t, del_t = [], [], [], [], []
+    put_rand, get_t, lower_t, del_t = [], [], [], []
 
     for n in sizes:
         keys = [f"tariff_{i:07d}" for i in range(n)]
         shuffled = keys.copy()
         random.shuffle(shuffled)
 
-        t_pr = t_ps = t_get = t_low = t_del = 0.0
+        t_pr = t_get = t_low = t_del = 0.0
 
         for _ in range(repeats):
-            # 1. PUT на случайных данных
+            # PUT на случайных данных
             tree = AVLTree()
             for k in shuffled[:-batch]:
                 tree.put(k, 100)
@@ -26,17 +26,7 @@ def bench_operations(sizes, batch=1000, repeats=5):
                 tree.put(k, 100)
             t_pr += time.perf_counter() - t0
 
-            # 2. PUT на отсортированных данных (худший случай)
-            tree_sorted = AVLTree()
-            for k in keys[:-batch]:
-                tree_sorted.put(k, 100)
-
-            t0 = time.perf_counter()
-            for k in keys[-batch:]:
-                tree_sorted.put(k, 100)
-            t_ps += time.perf_counter() - t0
-
-            # 3. GET, LOWER и DEL
+            # GET, LOWER и DEL
             sample = random.sample(shuffled, batch)
 
             t0 = time.perf_counter()
@@ -56,12 +46,11 @@ def bench_operations(sizes, batch=1000, repeats=5):
 
         scale = 1e6 / (batch * repeats)
         put_rand.append(t_pr * scale)
-        put_sort.append(t_ps * scale)
         get_t.append(t_get * scale)
         lower_t.append(t_low * scale)
         del_t.append(t_del * scale)
 
-    return put_rand, put_sort, get_t, lower_t, del_t
+    return put_rand, get_t, lower_t, del_t
 
 
 def bench_range(n=50000):
@@ -108,14 +97,13 @@ def bench_memory(sizes):
 
 def main():
     sizes = [2000, 5000, 10000, 25000, 50000, 100000]
-    put_r, put_s, get_t, lower_t, del_t = bench_operations(sizes)
+    put_r, get_t, lower_t, del_t = bench_operations(sizes)
     k_list, range_t = bench_range()
     mem_mb = bench_memory(sizes)
 
     # Окно 1: Время операций от n
     plt.figure("Операции O(log n)", figsize=(8, 5))
     plt.plot(sizes, put_r, marker="o", label="PUT (random)")
-    plt.plot(sizes, put_s, marker="o", linestyle="--", label="PUT (sorted)")
     plt.plot(sizes, get_t, marker="o", label="GET")
     plt.plot(sizes, lower_t, marker="o", label="LOWER")
     plt.plot(sizes, del_t, marker="o", label="DEL")
