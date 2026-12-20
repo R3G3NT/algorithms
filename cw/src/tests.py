@@ -1,5 +1,6 @@
 import pytest
 from modules.avl import AVLTree
+from main import run_command
 
 
 def check_balance(node):
@@ -101,3 +102,20 @@ def test_delete_keeps_balance():
 
     tree.delete("Dell")
     check_balance(tree.root)
+
+
+def test_main():
+    tree = AVLTree()
+
+    assert run_command("PUT Apple 100", tree) == "OK"
+    assert run_command("PUT Samsung 200", tree) == "OK"
+
+    assert run_command("GET Apple", tree) == "VALUE 100"
+    assert run_command("GET Xiaomi", tree) == "NONE"
+
+    assert run_command("LOWER Sam", tree) == "VALUE Samsung 200"
+
+    assert run_command("RANGE Apple Samsung", tree) == "ITEMS 2\nApple 100\nSamsung 200"
+
+    assert run_command("DEL Apple", tree) == "OK"
+    assert run_command("DEL Apple", tree) == "Error: NOT_FOUND"
