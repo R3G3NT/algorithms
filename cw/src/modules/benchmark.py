@@ -3,7 +3,7 @@ import time
 import math
 import tracemalloc
 import matplotlib.pyplot as plt
-from modules.avl import AVLTree
+from avl import AVLTree
 
 
 SIZES = [2000, 5000, 10000, 25000, 50000]
