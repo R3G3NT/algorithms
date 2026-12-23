@@ -1,4 +1,7 @@
 """Export source files as a patch accepted by the ALG profile."""
+# Как использовать?
+# python3 make_patch.py /path/to/coursework/src student.patch
+
 
 import difflib
 from pathlib import Path
