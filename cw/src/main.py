@@ -1,4 +1,3 @@
-
 from modules.avl import AVLTree
 
 
@@ -9,7 +8,8 @@ PUT name price - add or update a tariff
 GET name - get tariff price
 DEL name - delete a tariff
 RANGE lo hi - print tariffs in range [lo, hi]
-LOWER name - find the smallest name >= name"""
+LOWER name - find the smallest name >= name
+REKEY old_prefix new_prefix - rename tariffs by prefix"""
 
 
 def parse_int(value):
@@ -26,7 +26,24 @@ def read_line():
         return None
 
 
-def run_command(command, tree):
+def valid_name(name):
+    if not 1 <= len(name) <= 64:
+        return False
+
+    for char in name:
+        if not (
+            "A" <= char <= "Z"
+            or "a" <= char <= "z"
+            or "0" <= char <= "9"
+            or char == "_"
+            or char == "-"
+        ):
+            return False
+
+    return True
+
+
+def run_command(command, tree, mode):
     parts = command.split()
 
     if not parts:
@@ -92,6 +109,29 @@ def run_command(command, tree):
 
         return f"VALUE {item[0]} {item[1]}"
 
+    elif parts[0] == "REKEY":
+        if mode == 1:
+            return "Error: COMMAND"
+
+        if len(parts) != 3:
+            return "Error: INPUT"
+
+        old_prefix = parts[1]
+        new_prefix = parts[2]
+
+        if not valid_name(old_prefix) or not valid_name(new_prefix):
+            return "Error: INPUT"
+
+        if mode == 8:
+            count, error = tree.rekey8(old_prefix, new_prefix)
+        else:
+            count, error = tree.rekey9(old_prefix, new_prefix)
+
+        if error is not None:
+            return f"Error: {error}"
+
+        return f"VALUE {count}"
+
     return "Error: COMMAND"
 
 
@@ -120,7 +160,7 @@ def main():
         print(HELP_TEXT)
         return
 
-    if mode != 1:
+    if mode not in (1, 8, 9):
         print("Error: COMMAND")
         return
 
@@ -151,7 +191,7 @@ def main():
             print("Error: INPUT")
             return
 
-        print(run_command(cmd_line, tree))
+        print(run_command(cmd_line, tree, mode))
 
 
 if __name__ == "__main__":

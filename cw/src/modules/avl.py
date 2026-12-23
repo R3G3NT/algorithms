@@ -198,3 +198,76 @@ class AVLTree:
             return None
 
         return result.name, result.price
+
+    def _collect_prefix(self, node: Node | None, prefix: str, result):
+        """Собирает все тарифы с заданным префиксом."""
+        if node is None:
+            return
+
+        self._collect_prefix(node.left, prefix, result)
+
+        if node.name.startswith(prefix):
+            result.append((node.name, node.price))
+
+        self._collect_prefix(node.right, prefix, result)
+
+    def rekey8(self, old_prefix, new_prefix):
+        if old_prefix == new_prefix:
+            return 0, None
+
+        items = []
+        self._collect_prefix(self.root, old_prefix, items)
+
+        if not items:
+            return 0, None
+
+        renamed = [
+            (new_prefix + name[len(old_prefix):], price)
+            for name, price in items
+        ]
+
+        for name, price in renamed:
+            if len(name) > 64:
+                return 0, "RANGE"
+
+        for name, price in items:
+            self.delete(name)
+
+        for name, price in renamed:
+            self.put(name, price)
+
+        return len(items), None
+
+    def rekey9(self, old_prefix, new_prefix):
+        if old_prefix == new_prefix:
+            return 0, None
+
+        items = []
+        self._collect_prefix(self.root, old_prefix, items)
+
+        if not items:
+            return 0, None
+
+        renamed = [
+            (new_prefix + name[len(old_prefix):], price)
+            for name, price in items
+        ]
+
+        for name, price in renamed:
+            if len(name) > 64:
+                return 0, "RANGE"
+
+        old_names = {name for name, price in items}
+        new_names = {name for name, price in renamed}
+
+        for name in new_names:
+            if name not in old_names and self.get(name) is not None:
+                return 0, "EXISTS"
+
+        for name, price in items:
+            self.delete(name)
+
+        for name, price in renamed:
+            self.put(name, price)
+
+        return len(items), None
