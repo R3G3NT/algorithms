@@ -13,10 +13,18 @@ REKEY old_prefix new_prefix - rename tariffs by prefix"""
 
 
 def parse_int(value):
-    try:
-        return int(value)
-    except ValueError:
+    if not value:
         return None
+
+    start = 1 if value[0] == "-" else 0
+    if start == len(value):
+        return None
+
+    for char in value[start:]:
+        if not ("0" <= char <= "9"):
+            return None
+
+    return int(value)
 
 
 def read_line():
@@ -50,19 +58,22 @@ def run_command(command, tree, mode):
         return "Error: INPUT"
 
     if parts[0] == "PUT":
-        if len(parts) != 3:
+        if len(parts) != 3 or not valid_name(parts[1]):
             return "Error: INPUT"
 
         price = parse_int(parts[2])
 
-        if price is None or price < 0 or price > 1_000_000_000:
+        if price is None:
             return "Error: INPUT"
+
+        if price < 0 or price > 1_000_000_000:
+            return "Error: RANGE"
 
         tree.put(parts[1], price)
         return "OK"
 
     elif parts[0] == "GET":
-        if len(parts) != 2:
+        if len(parts) != 2 or not valid_name(parts[1]):
             return "Error: INPUT"
 
         price = tree.get(parts[1])
@@ -73,7 +84,7 @@ def run_command(command, tree, mode):
         return f"VALUE {price}"
 
     elif parts[0] == "DEL":
-        if len(parts) != 2:
+        if len(parts) != 2 or not valid_name(parts[1]):
             return "Error: INPUT"
 
         if tree.delete(parts[1]):
@@ -88,6 +99,9 @@ def run_command(command, tree, mode):
         lo = parts[1]
         hi = parts[2]
 
+        if not valid_name(lo) or not valid_name(hi):
+            return "Error: INPUT"
+
         if lo > hi:
             return "Error: RANGE"
 
@@ -99,7 +113,7 @@ def run_command(command, tree, mode):
         return "\n".join(result)
 
     elif parts[0] == "LOWER":
-        if len(parts) != 2:
+        if len(parts) != 2 or not valid_name(parts[1]):
             return "Error: INPUT"
 
         item = tree.lower(parts[1])
@@ -178,7 +192,7 @@ def main():
 
     q = parse_int(q_parts[0])
 
-    if q is None or q < 0:
+    if q is None or q < 0 or q > 100_000:
         print("Error: INPUT")
         return
 
